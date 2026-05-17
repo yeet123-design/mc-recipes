@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mise en Place — Weekly Grocery Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --cream-dark: #F0EBE0;
+    --ink: #1A1814;
+    --ink-soft: #4A4640;
+    --ink-muted: #8C8880;
+    --sage: #5C7A5C;
+    --sage-light: #E8F0E8;
+    --terracotta: #C4624A;
+    --terracotta-light: #F5E8E4;
+    --gold: #B8862C;
+    --gold-light: #F5EDD8;
+    --border: rgba(26,24,20,0.12);
+    --border-strong: rgba(26,24,20,0.25);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── Layout ── */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    grid-template-rows: auto 1fr;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    grid-column: 1 / -1;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 300; letter-spacing: -0.5px; }
+  .logo span { color: var(--gold); font-style: italic; }
+  .header-sub { font-size: 12px; color: rgba(250,247,242,0.5); margin-top: 1px; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    background: var(--cream-dark);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 1.25rem;
+    overflow-y: auto;
+  }
+  .sidebar-section { margin-bottom: 1.75rem; }
+  .sidebar-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--ink-muted);
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    transition: background 0.15s, color 0.15s;
+    user-select: none;
+  }
+  .nav-item:hover { background: rgba(26,24,20,0.06); }
+  .nav-item.active { background: var(--ink); color: var(--cream); }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* ── Main ── */
+  .main { padding: 2rem; overflow-y: auto; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── Page titles ── */
+  .page-title {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.25rem;
+  }
+  .page-sub { color: var(--ink-muted); font-size: 13px; margin-bottom: 1.75rem; }
+
+  /* ── Cards ── */
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card-title {
+    font-weight: 500;
+    font-size: 14px;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--ink);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    font-weight: 400;
+  }
+  .btn:hover { background: var(--cream-dark); }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--cream);
+    border-color: var(--ink);
+  }
+  .btn-primary:hover { background: #2e2b25; }
+  .btn-sage {
+    background: var(--sage);
+    color: #fff;
+    border-color: var(--sage);
+  }
+  .btn-sage:hover { background: #4a6a4a; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-icon { padding: 6px 8px; }
+
+  /* ── Forms ── */
+  input[type=text], input[type=url], select, textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+    width: 100%;
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--sage); }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+  label { font-size: 12px; color: var(--ink-soft); margin-bottom: 4px; display: block; font-weight: 500; }
+  .field { margin-bottom: 1rem; }
+
+  /* ── Tags ── */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    background: var(--cream-dark);
+    color: var(--ink-soft);
+    border: 1px solid var(--border);
+  }
+  .tag-sage { background: var(--sage-light); color: var(--sage); border-color: rgba(92,122,92,0.25); }
+  .tag-terracotta { background: var(--terracotta-light); color: var(--terracotta); border-color: rgba(196,98,74,0.25); }
+  .tag-gold { background: var(--gold-light); color: var(--gold); border-color: rgba(184,134,44,0.25); }
+
+  /* ── Recipe grid ── */
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .recipe-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s;
+    position: relative;
+  }
+  .recipe-card:hover { border-color: var(--sage); transform: translateY(-2px); }
+  .recipe-card.selected { border-color: var(--sage); border-width: 2px; }
+  .recipe-thumb {
+    height: 120px;
+    background: var(--cream-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    overflow: hidden;
+  }
+  .recipe-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .recipe-info { padding: 10px 12px; }
+  .recipe-name { font-weight: 500; font-size: 13px; line-height: 1.4; margin-bottom: 4px; }
+  .recipe-meta { font-size: 11px; color: var(--ink-muted); }
+  .recipe-select-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 22px;
+    height: 22px;
+    background: var(--sage);
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .recipe-card.selected .recipe-select-badge { display: flex; }
+  .recipe-select-badge svg { width: 12px; height: 12px; color: #fff; }
+  .recipe-del {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: rgba(0,0,0,0.5);
+    border: none;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .recipe-card:hover .recipe-del { opacity: 1; }
+  .recipe-del svg { width: 11px; height: 11px; color: #fff; }
+
+  /* ── Cycle widget ── */
+  .cycle-phases {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .cycle-phase {
+    flex: 1;
+    min-width: 100px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .cycle-phase.selected-menstrual { border-color: var(--terracotta); background: var(--terracotta-light); }
+  .cycle-phase.selected-follicular { border-color: var(--sage); background: var(--sage-light); }
+  .cycle-phase.selected-ovulatory { border-color: var(--gold); background: var(--gold-light); }
+  .cycle-phase.selected-luteal { border-color: #7a6aaa; background: #f0edfb; }
+  .phase-name { font-weight: 500; font-size: 12px; margin-bottom: 2px; }
+  .phase-days { font-size: 11px; color: var(--ink-muted); }
+
+  /* ── Fridge chips ── */
+  .fridge-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+  .fridge-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    background: var(--cream-dark);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+  }
+  .chip-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: var(--ink-muted);
+    display: flex;
+    line-height: 1;
+  }
+  .chip-del:hover { color: var(--terracotta); }
+
+  /* ── Grocery list ── */
+  .grocery-section { margin-bottom: 1.5rem; }
+  .grocery-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink-muted);
+    font-weight: 500;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .grocery-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    font-size: 13.5px;
+    border-bottom: 1px solid var(--border);
+    transition: opacity 0.2s, background 0.15s;
+    border-radius: 4px;
+    padding-left: 4px;
+  }
+  .grocery-item:last-child { border-bottom: none; }
+  .grocery-item.checked { opacity: 0.38; }
+  .grocery-item.checked .grocery-item-name { text-decoration: line-through; color: var(--ink-muted); }
+  .grocery-item input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--sage); flex-shrink: 0; cursor: pointer; }
+  .grocery-item-name { flex: 1; transition: color 0.2s; }
+  .grocery-item-qty { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+  .grocery-item-source { font-size: 11px; color: var(--ink-muted); font-style: italic; }
+
+  /* ── Suggestion cards ── */
+  .suggestion-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .suggestion-day {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .suggestion-day-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--ink-muted); margin-bottom: 6px; }
+  .suggestion-recipe { font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--ink); min-height: 36px; }
+  .suggestion-empty { color: var(--ink-muted); font-size: 11px; font-style: italic; }
+
+  .day-regen-btn {
+    margin-top: 6px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 6px;
+    cursor: pointer;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    width: 100%;
+    justify-content: center;
+  }
+  .day-regen-btn:hover { background: var(--cream-dark); color: var(--ink); border-color: var(--border-strong); }
+  .day-regen-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .grocery-recipe-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+  .grocery-recipe-tag {
+    font-size: 10px;
+    padding: 1px 7px;
+    background: var(--sage-light);
+    color: var(--sage);
+    border-radius: 20px;
+    border: 1px solid rgba(92,122,92,0.2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 140px;
+  }
+
+  /* ── Add recipe modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,24,20,0.5);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--cream);
+    border-radius: var(--radius);
+    padding: 2rem;
+    width: 480px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+  }
+  .modal-title { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 300; margin-bottom: 1.25rem; }
+  .modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--ink-muted);
+    padding: 4px;
+  }
+  .modal-close:hover { color: var(--ink); }
+  .modal-tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .modal-tab {
+    flex: 1;
+    padding: 8px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 13px;
+    background: transparent;
+    border: none;
+    color: var(--ink-soft);
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+  }
+  .modal-tab.active { background: var(--ink); color: var(--cream); }
+
+  /* ── Loading ── */
+  .loading-bar {
+    height: 2px;
+    background: var(--border);
+    border-radius: 1px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .loading-fill {
+    height: 100%;
+    background: var(--sage);
+    border-radius: 1px;
+    animation: loading 1.5s ease-in-out infinite;
+    width: 40%;
+  }
+  @keyframes loading {
+    0% { transform: translateX(-200%); }
+    100% { transform: translateX(350%); }
+  }
+
+  /* ── AI badge ── */
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    padding: 2px 7px;
+    background: var(--sage-light);
+    color: var(--sage);
+    border-radius: 20px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--ink-muted);
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 0.75rem; }
+  .empty-title { font-family: 'Fraunces', serif; font-size: 18px; color: var(--ink-soft); margin-bottom: 0.5rem; }
+  .empty-sub { font-size: 13px; max-width: 300px; margin: 0 auto 1.5rem; }
+
+  /* ── Phase foods ── */
+  .phase-foods { font-size: 12px; color: var(--ink-soft); line-height: 1.6; }
+
+  /* ── Divider ── */
+  hr { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+  /* ── Spinner ── */
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  .spinner-dark {
+    border-color: rgba(26,24,20,0.2);
+    border-top-color: var(--ink);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Animations ── */
+  .fade-in {
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .row { display: flex; gap: 8px; align-items: flex-end; }
+  .row .field { flex: 1; margin-bottom: 0; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  .print-btn { display: none; }
+  @media print {
+    .sidebar, .header, .print-btn { display: none; }
+    .app-shell { grid-template-columns: 1fr; }
+    .main { padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div>
+      <div class="logo">Mise <span>en Place</span></div>
+      <div class="header-sub">Weekly Grocery Planner</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn" style="color:rgba(250,247,242,0.8);border-color:rgba(250,247,242,0.25);font-size:12px;" onclick="confirmNewWeek()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>
+        New week
+      </button>
+      <span class="ai-badge">✦ AI powered</span>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">Plan</div>
+      <div class="nav-item active" onclick="navigate('planner')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        This week
+      </div>
+      <div class="nav-item" onclick="navigate('grocery')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Grocery list
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Setup</div>
+      <div class="nav-item" onclick="navigate('fridge')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14"/><path d="M9 6v4"/></svg>
+        What's in my fridge
+      </div>
+      <div class="nav-item" onclick="navigate('recipes')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Recipe bank
+        <span id="recipe-count-badge" style="margin-left:auto;background:var(--cream-dark);border:1px solid var(--border);border-radius:20px;font-size:10px;padding:1px 7px;">0</span>
+      </div>
+      <div class="nav-item" onclick="navigate('cycle')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Cycle tracker
+      </div>
+    </div>
+    <div class="sidebar-section" style="margin-top:auto;">
+      <div style="font-size:11px;color:var(--ink-muted);line-height:1.6;padding:8px 0;">
+        Everything is saved between sessions. Use <strong>New week</strong> to reset your plan and fridge when you're ready.
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ── PLANNER VIEW ── -->
+    <div id="view-planner" class="view active">
+      <div class="page-title">This week's dinners</div>
+      <p class="page-sub">AI will suggest 5 dinners based on your recipes, fridge contents, and cycle phase.</p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+        <div class="card" style="margin:0;">
+          <div class="card-title">Fridge summary</div>
+          <div id="planner-fridge-summary" style="font-size:13px;color:var(--ink-muted);font-style:italic;">Nothing added yet — go to "What's in my fridge"</div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div class="card-title">Cycle phase</div>
+          <div id="planner-cycle-summary" style="font-size:13px;color:var(--ink-muted);font-style:italic;">Not set — go to "Cycle tracker"</div>
+        </div>
+      </div>
+
+      <div id="suggestion-area">
+        <div class="suggestion-grid" id="suggestion-grid">
+          <div class="suggestion-day"><div class="suggestion-day-label">Mon</div><div class="suggestion-recipe suggestion-empty">—</div></div>
+          <div class="suggestion-day"><div class="suggestion-day-label">Tue</div><div class="suggestion-recipe suggestion-empty">—</div></div>
+          <div class="suggestion-day"><div class="suggestion-day-label">Wed</div><div class="suggestion-recipe suggestion-empty">—</div></div>
+          <div class="suggestion-day"><div class="suggestion-day-label">Thu</div><div class="suggestion-recipe suggestion-empty">—</div></div>
+          <div class="suggestion-day"><div class="suggestion-day-label">Fri</div><div class="suggestion-recipe suggestion-empty">—</div></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:1.5rem;">
+        <button class="btn btn-primary" onclick="generatePlan()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span id="gen-btn-text">Suggest this week's dinners</span>
+          <span id="gen-spinner" class="spinner" style="display:none;"></span>
+        </button>
+        <button class="btn" onclick="generateGroceryList()" id="build-list-btn" style="display:none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+          Build grocery list
+        </button>
+      </div>
+
+      <div id="planner-error" style="color:var(--terracotta);font-size:13px;display:none;margin-bottom:1rem;"></div>
+    </div>
+
+    <!-- ── GROCERY VIEW ── -->
+    <div id="view-grocery" class="view">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.75rem;">
+        <div>
+          <div class="page-title">Grocery list</div>
+          <p class="page-sub" style="margin:0;">Broken down by supermarket aisle. Tick items as you shop.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" onclick="window.print()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print
+          </button>
+          <button class="btn btn-sm" onclick="copyList()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+      <div id="grocery-content">
+        <div class="empty-state">
+          <div class="empty-icon">🛒</div>
+          <div class="empty-title">No list yet</div>
+          <div class="empty-sub">Generate your weekly plan first, then build the grocery list from there.</div>
+          <button class="btn" onclick="navigate('planner')">Go to planner →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FRIDGE VIEW ── -->
+    <div id="view-fridge" class="view">
+      <div class="page-title">What's in my fridge?</div>
+      <p class="page-sub">Tell us what you already have so we can suggest recipes that use them up.</p>
+
+      <div class="card">
+        <div class="card-title">Current fridge contents</div>
+        <div class="fridge-chips" id="fridge-chips">
+          <span style="color:var(--ink-muted);font-size:12px;font-style:italic;">Nothing added yet</span>
+        </div>
+        <div class="row">
+          <div class="field">
+            <input type="text" id="fridge-input" placeholder="e.g. chicken breast, courgette, feta..." onkeydown="if(event.key==='Enter')addFridgeItem()">
+          </div>
+          <button class="btn" style="margin-bottom:0;flex-shrink:0;" onclick="addFridgeItem()">Add</button>
+        </div>
+        <div style="margin-top:0.75rem;display:flex;gap:6px;flex-wrap:wrap;" id="fridge-quick">
+          <span style="font-size:11px;color:var(--ink-muted);margin-right:2px;">Quick add:</span>
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--sage-light);border-color:rgba(92,122,92,0.2);">
+        <div style="font-size:12.5px;color:var(--sage);line-height:1.7;">
+          <strong>Tip:</strong> Add everything you have — even half an onion. The AI will prioritise recipes that use up what you've got and reduce waste.
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RECIPES VIEW ── -->
+    <div id="view-recipes" class="view">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.75rem;">
+        <div>
+          <div class="page-title">Recipe bank</div>
+          <p class="page-sub" style="margin:0;">Add recipes from URLs or Instagram screenshots.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddRecipe()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add recipe
+        </button>
+      </div>
+
+      <div id="recipe-bank-content">
+        <div class="empty-state">
+          <div class="empty-icon">📖</div>
+          <div class="empty-title">Your recipe bank is empty</div>
+          <div class="empty-sub">Add recipes by pasting a URL from any cooking website, or uploading an Instagram screenshot.</div>
+          <button class="btn btn-primary" onclick="openAddRecipe()">+ Add your first recipe</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CYCLE VIEW ── -->
+    <div id="view-cycle" class="view">
+      <div class="page-title">Cycle tracker</div>
+      <p class="page-sub">Select your current phase to get food recommendations tailored to your hormonal needs.</p>
+
+      <div class="card">
+        <div class="card-title">Current phase</div>
+        <div class="cycle-phases" id="cycle-phases">
+          <div class="cycle-phase" data-phase="menstrual" onclick="selectPhase('menstrual')">
+            <div class="phase-name" style="color:var(--terracotta);">🔴 Menstrual</div>
+            <div class="phase-days">Days 1–5</div>
+          </div>
+          <div class="cycle-phase" data-phase="follicular" onclick="selectPhase('follicular')">
+            <div class="phase-name" style="color:var(--sage);">🌱 Follicular</div>
+            <div class="phase-days">Days 6–13</div>
+          </div>
+          <div class="cycle-phase" data-phase="ovulatory" onclick="selectPhase('ovulatory')">
+            <div class="phase-name" style="color:var(--gold);">✨ Ovulatory</div>
+            <div class="phase-days">Days 14–16</div>
+          </div>
+          <div class="cycle-phase" data-phase="luteal" onclick="selectPhase('luteal')">
+            <div class="phase-name" style="color:#7a6aaa;">🌙 Luteal</div>
+            <div class="phase-days">Days 17–28</div>
+          </div>
+        </div>
+
+        <div id="cycle-food-guide" style="display:none;">
+          <hr>
+          <div style="font-size:12px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Recommended foods for this phase</div>
+          <div class="phase-foods" id="cycle-food-text"></div>
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--gold-light);border-color:rgba(184,134,44,0.2);">
+        <div style="font-size:12.5px;color:var(--gold);line-height:1.7;">
+          <strong>Note:</strong> These suggestions are general nutritional guidance based on cycle-syncing principles. They're a helpful guide, not medical advice.
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- NEW WEEK MODAL -->
+<div class="modal-overlay" id="new-week-modal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-title">Start a new week?</div>
+    <p style="font-size:13px;color:var(--ink-soft);margin-bottom:1.25rem;line-height:1.7;">Choose what to clear. Your recipe bank is always kept.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:1.5rem;">
+      <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer;font-weight:400;">
+        <input type="checkbox" id="nw-fridge" checked style="width:15px;height:15px;accent-color:var(--sage);">
+        Fridge contents
+      </label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer;font-weight:400;">
+        <input type="checkbox" id="nw-plan" checked style="width:15px;height:15px;accent-color:var(--sage);">
+        This week's dinner plan
+      </label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer;font-weight:400;">
+        <input type="checkbox" id="nw-grocery" checked style="width:15px;height:15px;accent-color:var(--sage);">
+        Grocery list
+      </label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer;font-weight:400;">
+        <input type="checkbox" id="nw-cycle" style="width:15px;height:15px;accent-color:var(--sage);">
+        Cycle phase
+      </label>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" onclick="doNewWeek()" style="flex:1;">Clear &amp; start fresh</button>
+      <button class="btn" onclick="document.getElementById('new-week-modal').classList.remove('open')" style="flex:1;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD RECIPE MODAL -->
+<div class="modal-overlay" id="add-recipe-modal">
+  <div class="modal">
+    <div class="modal-title">Add a recipe</div>
+    <button class="modal-close" onclick="closeAddRecipe()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchTab('url')">🔗 From URL</button>
+      <button class="modal-tab" onclick="switchTab('photo')">📸 From photo</button>
+      <button class="modal-tab" onclick="switchTab('manual')">✍️ Manual</button>
+    </div>
+
+    <!-- URL TAB -->
+    <div id="tab-url">
+      <div class="field">
+        <label>Recipe or Instagram post URL</label>
+        <input type="url" id="recipe-url" placeholder="https://www.instagram.com/p/... or any recipe site" oninput="handleUrlInput(this.value)">
+      </div>
+      <div id="insta-hint" style="display:none;background:var(--gold-light);border:1px solid rgba(184,134,44,0.25);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:0.75rem;font-size:12px;color:#7a5a1a;line-height:1.6;">
+        <strong>Instagram tip:</strong> In the Instagram app, tap the <strong>···</strong> menu on the post → <em>Copy link</em>, then paste it here. Claude will extract the recipe from the caption and post description.
+      </div>
+      <div id="url-loading" style="display:none;">
+        <div class="loading-bar"><div class="loading-fill"></div></div>
+        <div id="url-loading-text" style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Extracting recipe...</div>
+      </div>
+      <div id="url-error" style="color:var(--terracotta);font-size:12px;margin-bottom:0.75rem;display:none;"></div>
+      <button class="btn btn-primary" onclick="importFromUrl()" style="width:100%;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span id="url-btn-text">Extract recipe with AI</span>
+        <span id="url-spinner" class="spinner" style="display:none;"></span>
+      </button>
+    </div>
+
+    <!-- PHOTO TAB -->
+    <div id="tab-photo" style="display:none;">
+      <div style="display:flex;gap:8px;margin-bottom:0.75rem;">
+        <button class="btn" style="flex:1;justify-content:center;" onclick="pasteFromClipboard()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Paste screenshot
+        </button>
+        <button class="btn" style="flex:1;justify-content:center;" onclick="document.getElementById('recipe-photo').click()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload file
+        </button>
+      </div>
+      <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:0.75rem;line-height:1.6;">
+        Screenshot an Instagram post, then tap <strong>Paste screenshot</strong> — or upload directly from your camera roll.
+      </div>
+      <input type="file" id="recipe-photo" accept="image/*" style="display:none;" onchange="handlePhotoSelect(this)">
+      <div id="photo-preview" style="margin-bottom:1rem;display:none;">
+        <img id="photo-img" style="max-width:100%;max-height:220px;border-radius:var(--radius-sm);border:1px solid var(--border);display:block;" />
+      </div>
+      <div id="photo-loading" style="display:none;">
+        <div class="loading-bar"><div class="loading-fill"></div></div>
+        <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Reading recipe from image...</div>
+      </div>
+      <div id="photo-error" style="color:var(--terracotta);font-size:12px;margin-bottom:0.75rem;display:none;"></div>
+      <button class="btn btn-primary" id="photo-btn" onclick="importFromPhoto()" style="width:100%;display:none;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>Extract recipe with AI</span>
+        <span id="photo-spinner" class="spinner" style="display:none;"></span>
+      </button>
+    </div>
+
+    <!-- MANUAL TAB -->
+    <div id="tab-manual" style="display:none;">
+      <div class="field"><label>Recipe name</label><input type="text" id="manual-name" placeholder="e.g. Lemon Chicken Traybake"></div>
+      <div class="field"><label>Cuisine / type (optional)</label><input type="text" id="manual-cuisine" placeholder="e.g. Mediterranean, 30-min, vegetarian"></div>
+      <div class="field"><label>Ingredients (one per line)</label><textarea id="manual-ingredients" placeholder="2 chicken thighs&#10;1 lemon&#10;garlic cloves&#10;..."></textarea></div>
+      <button class="btn btn-primary" onclick="saveManualRecipe()" style="width:100%;">Save recipe</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const CLAUDE_MODEL = 'claude-sonnet-4-20250514';
+
+// ── Supabase ──
+const SUPA_URL = 'https://rioyeuligbbvzjtapbdq.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJpb3lldWxpZ2JidnpqdGFwYmRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwMjk4NTUsImV4cCI6MjA5NDYwNTg1NX0.b6YQ3atXJzCdEzHweWYbG2MDHxuLbPO0WKCwtF--O68';
+const db = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+// ── State ──
+let recipes = [];
+let lastPlan = [];
+let currentPhase = null;
+let fridgeItems = [];
+let currentPlan = [];
+let groceryList = null;
+let currentPhotoBase64 = null;
+let currentPhotoType = null;
+
+// ── Supabase helpers ──
+async function dbGetState(key) {
+  const { data } = await db.from('weekly_state').select('value').eq('key', key).single();
+  return data ? data.value : null;
+}
+async function dbSetState(key, value) {
+  await db.from('weekly_state').upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+}
+async function dbDeleteState(key) {
+  await db.from('weekly_state').delete().eq('key', key);
+}
+async function dbGetRecipes() {
+  const { data } = await db.from('recipes').select('id, data').order('created_at');
+  return (data || []).map(r => ({ ...r.data, _id: r.id }));
+}
+async function dbSaveRecipe(recipe) {
+  const { data } = await db.from('recipes').insert({ data: recipe }).select().single();
+  return data ? data.id : null;
+}
+async function dbDeleteRecipe(id) {
+  await db.from('recipes').delete().eq('id', id);
+}
+
+// ── Persist helpers (all async, fire-and-forget where safe) ──
+function saveRecipes() { /* recipes saved individually — no bulk save needed */ }
+function saveFridge() { dbSetState('fridge', fridgeItems); }
+
+const PHASE_FOODS = {
+  menstrual: 'Focus on iron-rich foods (red meat, lentils, leafy greens), magnesium (dark chocolate, nuts, seeds), and warming foods like soups and stews. Avoid excess caffeine and processed sugar.',
+  follicular: 'Light, fresh foods work well: salads, grains, fermented foods (kimchi, yoghurt), lean proteins, and cruciferous vegetables like broccoli and cauliflower. Great time for raw foods.',
+  ovulatory: 'Anti-inflammatory foods are key: raw veggies, fresh fruits, leafy greens, flaxseeds. Lean towards lighter meals — grilled fish, quinoa salads, smoothie bowls.',
+  luteal: 'Complex carbs help with mood and energy: sweet potato, brown rice, oats. Magnesium and calcium-rich foods reduce PMS — dark leafy greens, almonds, tahini, dark chocolate.'
+};
+
+// ── Navigation ──
+function navigate(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (view === 'planner') refreshPlannerSummary();
+}
+
+function refreshPlannerSummary() {
+  const fridgeEl = document.getElementById('planner-fridge-summary');
+  const cycleEl = document.getElementById('planner-cycle-summary');
+  fridgeEl.textContent = fridgeItems.length > 0
+    ? fridgeItems.slice(0, 6).join(', ') + (fridgeItems.length > 6 ? ` +${fridgeItems.length - 6} more` : '')
+    : 'Nothing added yet — go to "What\'s in my fridge"';
+  fridgeEl.style.fontStyle = fridgeItems.length ? 'normal' : 'italic';
+  cycleEl.textContent = currentPhase
+    ? currentPhase.charAt(0).toUpperCase() + currentPhase.slice(1) + ' phase — ' + PHASE_FOODS[currentPhase].split('.')[0] + '.'
+    : 'Not set — go to "Cycle tracker"';
+  cycleEl.style.fontStyle = currentPhase ? 'normal' : 'italic';
+}
+
+// ── Recipe count badge ──
+function updateRecipeBadge() {
+  document.getElementById('recipe-count-badge').textContent = recipes.length;
+}
+
+// ── Fridge ──
+const QUICK_ADDS = ['Chicken','Eggs','Onions','Garlic','Tomatoes','Pasta','Rice','Courgette','Spinach','Feta'];
+function initFridge() {
+  const qc = document.getElementById('fridge-quick');
+  QUICK_ADDS.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-sm';
+    btn.textContent = item;
+    btn.onclick = () => { fridgeItems.push(item); saveFridge(); renderFridgeChips(); };
+    qc.appendChild(btn);
+  });
+}
+function addFridgeItem() {
+  const inp = document.getElementById('fridge-input');
+  const val = inp.value.trim();
+  if (!val) return;
+  val.split(',').map(s => s.trim()).filter(Boolean).forEach(s => fridgeItems.push(s));
+  inp.value = '';
+  saveFridge();
+  renderFridgeChips();
+}
+function renderFridgeChips() {
+  const el = document.getElementById('fridge-chips');
+  if (!fridgeItems.length) { el.innerHTML = '<span style="color:var(--ink-muted);font-size:12px;font-style:italic;">Nothing added yet</span>'; return; }
+  el.innerHTML = fridgeItems.map((item, i) =>
+    `<span class="fridge-chip">${item}<button class="chip-del" onclick="removeFridgeItem(${i})"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></span>`
+  ).join('');
+}
+function removeFridgeItem(i) { fridgeItems.splice(i, 1); saveFridge(); renderFridgeChips(); }
+
+// ── Cycle ──
+function selectPhase(phase) {
+  currentPhase = phase;
+  dbSetState('cycle_phase', phase);
+  document.querySelectorAll('.cycle-phase').forEach(el => {
+    el.className = 'cycle-phase';
+    if (el.dataset.phase === phase) el.classList.add('selected-' + phase);
+  });
+  document.getElementById('cycle-food-guide').style.display = 'block';
+  document.getElementById('cycle-food-text').textContent = PHASE_FOODS[phase];
+}
+function initCycle() {
+  if (currentPhase) selectPhase(currentPhase);
+}
+
+// ── Recipes ──
+function renderRecipes() {
+  const el = document.getElementById('recipe-bank-content');
+  if (!recipes.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📖</div><div class="empty-title">Your recipe bank is empty</div><div class="empty-sub">Add recipes by pasting a URL from any cooking website, or uploading an Instagram screenshot.</div><button class="btn btn-primary" onclick="openAddRecipe()">+ Add your first recipe</button></div>`;
+    return;
+  }
+  const grid = document.createElement('div');
+  grid.className = 'recipe-grid fade-in';
+  recipes.forEach((r, i) => {
+    const card = document.createElement('div');
+    card.className = 'recipe-card';
+    card.innerHTML = `
+      <div class="recipe-thumb">${r.thumb ? `<img src="${r.thumb}" alt="${r.name}">` : '🍽️'}</div>
+      <div class="recipe-info">
+        <div class="recipe-name">${r.name}</div>
+        <div class="recipe-meta">${r.cuisine || ''}</div>
+      </div>
+      <div class="recipe-select-badge"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <button class="recipe-del" onclick="deleteRecipe(event,'${r._id}')" title="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    `;
+    grid.appendChild(card);
+  });
+  el.innerHTML = '';
+  el.appendChild(grid);
+  updateRecipeBadge();
+}
+async function deleteRecipe(e, id) {
+  e.stopPropagation();
+  await dbDeleteRecipe(id);
+  recipes = recipes.filter(r => r._id !== id);
+  renderRecipes();
+  showToast('Recipe removed');
+}
+
+// ── Add Recipe Modal ──
+function openAddRecipe() { document.getElementById('add-recipe-modal').classList.add('open'); }
+function closeAddRecipe() { document.getElementById('add-recipe-modal').classList.remove('open'); resetModal(); }
+function resetModal() {
+  document.getElementById('recipe-url').value = '';
+  document.getElementById('url-error').style.display = 'none';
+  document.getElementById('insta-hint').style.display = 'none';
+  document.getElementById('manual-name').value = '';
+  document.getElementById('manual-cuisine').value = '';
+  document.getElementById('manual-ingredients').value = '';
+  document.getElementById('photo-preview').style.display = 'none';
+  document.getElementById('photo-btn').style.display = 'none';
+  document.getElementById('photo-error').style.display = 'none';
+  currentPhotoBase64 = null;
+  switchTab('url');
+}
+function switchTab(tab) {
+  ['url','photo','manual'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+    document.querySelectorAll('.modal-tab')[['url','photo','manual'].indexOf(t)].classList.toggle('active', t === tab);
+  });
+}
+function handlePhotoSelect(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dataUrl = e.target.result;
+    currentPhotoBase64 = dataUrl.split(',')[1];
+    currentPhotoType = file.type;
+    document.getElementById('photo-img').src = dataUrl;
+    document.getElementById('photo-preview').style.display = 'block';
+    document.getElementById('photo-btn').style.display = 'flex';
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleUrlInput(val) {
+  const hint = document.getElementById('insta-hint');
+  hint.style.display = val.includes('instagram.com') ? 'block' : 'none';
+}
+
+async function pasteFromClipboard() {
+  try {
+    const items = await navigator.clipboard.read();
+    for (const item of items) {
+      const imageType = item.types.find(t => t.startsWith('image/'));
+      if (imageType) {
+        const blob = await item.getType(imageType);
+        const reader = new FileReader();
+        reader.onload = e => {
+          currentPhotoBase64 = e.target.result.split(',')[1];
+          currentPhotoType = imageType;
+          document.getElementById('photo-img').src = e.target.result;
+          document.getElementById('photo-preview').style.display = 'block';
+          document.getElementById('photo-btn').style.display = 'flex';
+          document.getElementById('photo-error').style.display = 'none';
+        };
+        reader.readAsDataURL(blob);
+        return;
+      }
+    }
+    showToast('No image found in clipboard — try taking a screenshot first.');
+  } catch(e) {
+    showToast('Clipboard access denied — use the Upload file button instead.');
+  }
+}
+
+async function importFromUrl() {
+  const url = document.getElementById('recipe-url').value.trim();
+  if (!url) { showUrlError('Please enter a URL.'); return; }
+  document.getElementById('url-error').style.display = 'none';
+  setUrlLoading(true);
+  const isInstagram = url.includes('instagram.com');
+  if (isInstagram) document.getElementById('url-loading-text').textContent = 'Searching for Instagram post content...';
+  const prompt = isInstagram
+    ? `I have an Instagram post URL: ${url}\nThis is likely a food/recipe post. Please search the web for this post or any cached version. Look for the recipe in the caption or linked content.\nExtract the recipe and respond ONLY with JSON (no backticks):\n{"name":"dish name","cuisine":"cuisine or type","ingredients":["qty ingredient","..."],"servings":"serves X","time":"cook time","source_note":"brief note e.g. from @username"}`
+    : `Please visit this URL and extract the recipe: ${url}\nRespond ONLY with JSON (no backticks):\n{"name":"recipe name","cuisine":"cuisine or dish type","ingredients":["qty ingredient","..."],"servings":"X","time":"cook time"}\nInclude ALL ingredients with quantities.`;
+  try {
+    const resp = await callClaudeWithWebSearch(prompt);
+    const recipe = parseJSON(resp);
+    if (!recipe || !recipe.name) throw new Error('parse failed');
+    recipe.source = url;
+    recipe.addedAt = Date.now();
+    const newId = await dbSaveRecipe(recipe);
+    recipe._id = newId;
+    recipes.push(recipe);
+    renderRecipes();
+    closeAddRecipe();
+    showToast(`"${recipe.name}" added ✓`);
+  } catch(e) {
+    showUrlError(isInstagram
+      ? 'Could not extract recipe from this Instagram post. Try the Photo tab instead.'
+      : 'Could not extract recipe. Check the URL or use the Manual tab.');
+  }
+  setUrlLoading(false);
+}
+
+async function importFromPhoto() {
+  if (!currentPhotoBase64) return;
+  document.getElementById('photo-error').style.display = 'none';
+  setPhotoLoading(true);
+  try {
+    const prompt = `Look at this image carefully. It may be an Instagram post, screenshot, or photo of a recipe.\nExtract the recipe and respond ONLY with JSON (no backticks):\n{"name":"recipe name","cuisine":"cuisine or type","ingredients":["qty ingredient","..."],"servings":"serves X","time":"cook time if visible"}\nIf this is an Instagram post, look for recipe text in the caption or overlaid on the image.`;
+    const resp = await callClaudeWithImage(prompt, currentPhotoBase64, currentPhotoType || 'image/jpeg');
+    const recipe = parseJSON(resp);
+    if (!recipe || !recipe.name) throw new Error('parse failed');
+    recipe.thumb = 'data:' + (currentPhotoType || 'image/jpeg') + ';base64,' + currentPhotoBase64;
+    recipe.addedAt = Date.now();
+    const newId = await dbSaveRecipe(recipe);
+    recipe._id = newId;
+    recipes.push(recipe);
+    renderRecipes();
+    closeAddRecipe();
+    showToast(`"${recipe.name}" added ✓`);
+  } catch(e) {
+    document.getElementById('photo-error').textContent = 'Could not read recipe from this image. Try a clearer screenshot, or add the recipe manually.';
+    document.getElementById('photo-error').style.display = 'block';
+  }
+  setPhotoLoading(false);
+}
+
+async function saveManualRecipe() {
+  const name = document.getElementById('manual-name').value.trim();
+  if (!name) { alert('Please enter a recipe name.'); return; }
+  const ingredients = document.getElementById('manual-ingredients').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const recipe = { name, cuisine: document.getElementById('manual-cuisine').value.trim(), ingredients, addedAt: Date.now() };
+  const newId = await dbSaveRecipe(recipe);
+  recipe._id = newId;
+  recipes.push(recipe);
+  renderRecipes();
+  closeAddRecipe();
+  showToast(`"${recipe.name}" added ✓`);
+}
+
+// ── Plan generation ──
+async function generatePlan() {
+  hidePlannerError();
+  setGenLoading(true);
+  const lastPlanNames = lastPlan.length ? lastPlan.join(', ') : 'none';
+  const fridgeSummary = fridgeItems.length ? fridgeItems.join(', ') : 'not specified';
+  const cycleSummary = currentPhase ? `${currentPhase} phase. Recommended foods: ${PHASE_FOODS[currentPhase]}` : 'not specified';
+  const hasRecipes = recipes.length > 0;
+  const recipeList = hasRecipes
+    ? recipes.map((r, i) => `${i + 1}. ${r.name}${r.cuisine ? ' (' + r.cuisine + ')' : ''}${r.ingredients ? ' — ingredients: ' + r.ingredients.slice(0, 6).join(', ') : ''}`).join('\n')
+    : 'No saved recipes yet — suggest anything delicious';
+  const prompt = `You are a meal planner. Choose 5 dinners for the week.\n\n${hasRecipes ? 'RECIPE BANK (prefer recipes from this list):\n' + recipeList : 'No saved recipes — suggest 5 varied, popular dinner recipes.'}\n\nFRIDGE CONTENTS: ${fridgeSummary}\nCYCLE PHASE: ${cycleSummary}\nLAST WEEK'S PLAN (avoid repeating): ${lastPlanNames}\n\nRules:\n- Prioritise recipes from the bank when available, supplement with suggestions if fewer than 5\n- Consider cycle phase nutritional guidance\n- Do not repeat last week's meals if possible\n- Spread variety (no same protein twice in a row)\n- For any suggested recipe NOT in the bank, mark it with a * prefix\n\nRespond ONLY with a JSON array of exactly 5 recipe name strings, e.g. ["Recipe A","*New Recipe B","Recipe C","*New Recipe D","Recipe E"]\nUse * prefix ONLY for recipes not in the bank.`;
+  try {
+    const resp = await callClaude(prompt);
+    const plan = parseJSON(resp);
+    if (!Array.isArray(plan) || plan.length < 1) throw new Error('Bad response: ' + resp.slice(0, 200));
+    currentPlan = plan.slice(0, 5);
+    while (currentPlan.length < 5) currentPlan.push(null);
+    lastPlan = currentPlan.filter(Boolean).map(n => n.replace(/^\*/,''));
+    await Promise.all([
+      dbSetState('last_plan', lastPlan),
+      dbSetState('current_plan', currentPlan)
+    ]);
+    renderPlan();
+    document.getElementById('build-list-btn').style.display = 'flex';
+  } catch(e) {
+    console.error('generatePlan error:', e);
+    const msg = e.message || '';
+    if (msg.includes('401') || msg.includes('403')) showPlannerError('API authentication error — please reload and try again.');
+    else if (msg.includes('429')) showPlannerError('Too many requests — please wait a moment and try again.');
+    else if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) showPlannerError('Network error — check your connection and try again.');
+    else showPlannerError('Could not generate plan. Please try again.');
+  }
+  setGenLoading(false);
+}
+
+function renderPlan() {
+  const days = ['Mon','Tue','Wed','Thu','Fri'];
+  const grid = document.getElementById('suggestion-grid');
+  grid.innerHTML = days.map((d, i) => {
+    const raw = currentPlan[i];
+    if (!raw) return `
+      <div class="suggestion-day">
+        <div class="suggestion-day-label">${d}</div>
+        <div class="suggestion-recipe suggestion-empty" style="flex:1;">—</div>
+        <button class="day-regen-btn" onclick="regenerateDay(${i})" title="Suggest a different meal">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>
+        </button>
+      </div>`;
+    const isNew = raw.startsWith('*');
+    const name = raw.replace(/^\*/, '');
+    return `
+      <div class="suggestion-day fade-in" style="animation-delay:${i * 60}ms" id="day-card-${i}">
+        <div class="suggestion-day-label">${d}</div>
+        <div class="suggestion-recipe" style="flex:1;">${name}</div>
+        ${isNew ? `<button class="btn btn-sm" style="margin-top:5px;font-size:10px;width:100%;padding:3px 6px;" onclick="addSuggestedToBank('${name.replace(/'/g,"\\'")}')">+ Save to bank</button>` : ''}
+        <button class="day-regen-btn" onclick="regenerateDay(${i})" title="Suggest a different meal" id="regen-btn-${i}">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>
+        </button>
+      </div>`;
+  }).join('');
+}
+
+async function regenerateDay(index) {
+  const btn = document.getElementById(`regen-btn-${index}`);
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner spinner-dark" style="width:10px;height:10px;border-width:1.5px;"></span>'; }
+  const days = ['Mon','Tue','Wed','Thu','Fri'];
+  const currentName = (currentPlan[index] || '').replace(/^\*/, '');
+  const otherPlanned = currentPlan.filter((_, j) => j !== index).map(n => n ? n.replace(/^\*/, '') : '').filter(Boolean);
+  const fridgeSummary = fridgeItems.length ? fridgeItems.join(', ') : 'not specified';
+  const cycleSummary = currentPhase ? `${currentPhase} phase. ${PHASE_FOODS[currentPhase]}` : 'not specified';
+  const recipeList = recipes.length ? recipes.map(r => r.name).join(', ') : 'no saved recipes — suggest anything';
+  const prompt = `I'm replanning ${days[index]}'s dinner. Suggest ONE different dinner.\n\nRECIPE BANK: ${recipeList}\nALREADY PLANNED THIS WEEK (do not repeat): ${otherPlanned.join(', ')}\nCURRENTLY PLANNED FOR THIS DAY (replace this): ${currentName}\nFRIDGE: ${fridgeSummary}\nCYCLE PHASE: ${cycleSummary}\nLAST WEEK: ${lastPlan.join(', ')}\n\nRespond ONLY with a JSON object: {"name":"Recipe Name","isNew":true}\nSet isNew:false if the recipe is in the bank, true if it's a fresh suggestion.`;
+  try {
+    const resp = await callClaude(prompt);
+    const result = parseJSON(resp);
+    if (!result || !result.name) throw new Error();
+    currentPlan[index] = result.isNew ? '*' + result.name : result.name;
+    await dbSetState('current_plan', currentPlan);
+    renderPlan();
+    document.getElementById('build-list-btn').style.display = 'flex';
+  } catch(e) {
+    showToast('Could not regenerate — please try again.');
+    renderPlan();
+  }
+}
+
+async function addSuggestedToBank(name) {
+  const prompt = `Give me a realistic ingredient list for "${name}". Respond ONLY with JSON (no backticks):\n{"name":"${name}","cuisine":"cuisine type","ingredients":["ingredient with qty","..."],"servings":"4","time":"approx time"}`;
+  try {
+    const resp = await callClaude(prompt);
+    const recipe = parseJSON(resp);
+    if (!recipe || !recipe.name) throw new Error();
+    recipe.addedAt = Date.now();
+    const newId = await dbSaveRecipe(recipe);
+    recipe._id = newId;
+    recipes.push(recipe);
+    renderRecipes();
+    currentPlan = currentPlan.map(r => r === '*' + name ? name : r);
+    await dbSetState('current_plan', currentPlan);
+    renderPlan();
+    showToast(`"${name}" saved to recipe bank ✓`);
+  } catch(e) {
+    showToast('Could not save recipe — try adding it manually.');
+  }
+}
+
+async function generateGroceryList() {
+  if (!currentPlan.length) return;
+  const btn = document.getElementById('build-list-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner spinner-dark"></span> Building list...';
+  const resolvedRecipes = [];
+  for (const raw of currentPlan) {
+    if (!raw) continue;
+    const name = raw.replace(/^\*/, '');
+    const saved = recipes.find(r => r.name === name);
+    if (saved && saved.ingredients && saved.ingredients.length) {
+      resolvedRecipes.push(saved);
+    } else {
+      try {
+        const p = `List realistic ingredients for the dish "${name}". Respond ONLY with JSON (no backticks):\n{"name":"${name}","cuisine":"cuisine type","ingredients":["qty ingredient","..."]}`;
+        const resp = await callClaude(p);
+        const fetched = parseJSON(resp);
+        resolvedRecipes.push({ name, ingredients: fetched && fetched.ingredients ? fetched.ingredients : [] });
+      } catch { resolvedRecipes.push({ name, ingredients: [] }); }
+    }
+  }
+  const prompt = `You are a grocery list organiser. I need to buy ingredients for these dinners.\n\nRECIPES AND INGREDIENTS:\n${resolvedRecipes.map(r => `${r.name}:\n${(r.ingredients.length ? r.ingredients : ['ingredients not specified']).join(', ')}`).join('\n\n')}\n\nALREADY HAVE IN FRIDGE: ${fridgeItems.length ? fridgeItems.join(', ') : 'nothing'}\n\nOrganise ALL needed ingredients into supermarket aisles. Remove fridge items. Combine duplicates. For each item list which recipe(s) it's for.\n\nRespond ONLY with JSON (no backticks):\n{\n  "produce": [{"item":"spinach","qty":"2 bags","recipes":["Recipe A","Recipe B"]}, ...],\n  "meat_fish": [...],\n  "dairy_eggs": [...],\n  "dry_goods": [...],\n  "tinned_jarred": [...],\n  "frozen": [...],\n  "bakery": [...],\n  "condiments_sauces": [...]\n}\nEvery item MUST have a "recipes" array. Only include sections that have items.`;
+  try {
+    const resp = await callClaude(prompt);
+    groceryList = parseJSON(resp);
+    if (!groceryList) throw new Error();
+    await dbSetState('grocery', groceryList);
+    renderGroceryList();
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('view-grocery').classList.add('active');
+    document.querySelectorAll('.nav-item')[1].classList.add('active');
+  } catch(e) {
+    showPlannerError('Could not build grocery list. Please try again.');
+  }
+  btn.disabled = false;
+  btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg> Build grocery list`;
+}
+
+const AISLE_LABELS = {
+  produce: '🥦 Fruit & Veg', meat_fish: '🥩 Meat & Fish', dairy_eggs: '🥛 Dairy & Eggs',
+  dry_goods: '🌾 Dry Goods & Grains', tinned_jarred: '🥫 Tinned & Jarred',
+  frozen: '🧊 Frozen', bakery: '🍞 Bakery', condiments_sauces: '🫙 Condiments & Sauces'
+};
+
+function renderGroceryList() {
+  const el = document.getElementById('grocery-content');
+  if (!groceryList) return;
+  const sections = Object.entries(groceryList).filter(([, items]) => items && items.length);
+  if (!sections.length) { el.innerHTML = '<p style="color:var(--ink-muted)">No items needed — you have everything already!</p>'; return; }
+  const cleanPlan = currentPlan.filter(Boolean).map(n => n.replace(/^\*/, ''));
+  el.innerHTML = `<div style="margin-bottom:1.25rem;"><div style="font-size:13px;color:var(--ink-muted);margin-bottom:8px;">For the week: <strong style="color:var(--ink);">${cleanPlan.join(' · ')}</strong></div></div>`
+    + sections.map(([key, items]) => `
+    <div class="grocery-section">
+      <div class="grocery-section-title">${AISLE_LABELS[key] || key}</div>
+      ${items.map((item, i) => {
+        const recipeTags = (item.recipes || []).map(r => `<span class="grocery-recipe-tag">${r}</span>`).join('');
+        return `<div class="grocery-item" id="gitem-${key}-${i}">
+          <input type="checkbox" onchange="toggleItem('${key}','${i}')">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+              <span class="grocery-item-name">${item.item}</span>
+              <span class="grocery-item-qty">${item.qty || ''}</span>
+            </div>
+            ${recipeTags ? `<div class="grocery-recipe-tags">${recipeTags}</div>` : ''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`).join('');
+}
+
+function toggleItem(key, i) {
+  document.getElementById(`gitem-${key}-${i}`).classList.toggle('checked');
+}
+
+function copyList() {
+  if (!groceryList) return;
+  let text = `Grocery list — ${new Date().toLocaleDateString()}\nMeals: ${currentPlan.join(', ')}\n\n`;
+  Object.entries(groceryList).filter(([, items]) => items && items.length).forEach(([key, items]) => {
+    text += `${AISLE_LABELS[key] || key}\n`;
+    items.forEach(item => { text += `  • ${item.item}${item.qty ? ' — ' + item.qty : ''}\n`; });
+    text += '\n';
+  });
+  navigator.clipboard.writeText(text).then(() => showToast('List copied to clipboard ✓'));
+}
+
+// ── API helpers ──
+const API_HEADERS = { 'Content-Type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' };
+
+async function callClaude(prompt, system = '') {
+  const body = { model: CLAUDE_MODEL, max_tokens: 1000, messages: [{ role: 'user', content: prompt }] };
+  if (system) body.system = system;
+  let resp;
+  try { resp = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: API_HEADERS, body: JSON.stringify(body) }); }
+  catch(e) { throw new Error('Failed to fetch: ' + e.message); }
+  if (!resp.ok) { const t = await resp.text().catch(()=>''); throw new Error(`${resp.status}: ${t.slice(0,300)}`); }
+  const data = await resp.json();
+  if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+  return data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+}
+async function callClaudeWithWebSearch(prompt) {
+  const body = { model: CLAUDE_MODEL, max_tokens: 1500, tools: [{ type: 'web_search_20250305', name: 'web_search' }], messages: [{ role: 'user', content: prompt }] };
+  let resp;
+  try { resp = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: API_HEADERS, body: JSON.stringify(body) }); }
+  catch(e) { throw new Error('Failed to fetch: ' + e.message); }
+  if (!resp.ok) { const t = await resp.text().catch(()=>''); throw new Error(`${resp.status}: ${t.slice(0,300)}`); }
+  const data = await resp.json();
+  if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+  return data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+}
+async function callClaudeWithImage(prompt, base64, mediaType) {
+  const body = { model: CLAUDE_MODEL, max_tokens: 1000, messages: [{ role: 'user', content: [
+    { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
+    { type: 'text', text: prompt }
+  ]}]};
+  let resp;
+  try { resp = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: API_HEADERS, body: JSON.stringify(body) }); }
+  catch(e) { throw new Error('Failed to fetch: ' + e.message); }
+  if (!resp.ok) { const t = await resp.text().catch(()=>''); throw new Error(`${resp.status}: ${t.slice(0,300)}`); }
+  const data = await resp.json();
+  if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+  return data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+}
+
+function parseJSON(str) {
+  if (!str) return null;
+  let s = str.replace(/```json|```/g, '').trim();
+  try { return JSON.parse(s); } catch {}
+  const objMatch = s.match(/(\{[\s\S]*\})/);
+  if (objMatch) { try { return JSON.parse(objMatch[1]); } catch {} }
+  const arrMatch = s.match(/(\[[\s\S]*\])/);
+  if (arrMatch) { try { return JSON.parse(arrMatch[1]); } catch {} }
+  return null;
+}
+
+// ── UI helpers ──
+function setGenLoading(v) {
+  document.getElementById('gen-btn-text').textContent = v ? 'Thinking...' : 'Suggest this week\'s dinners';
+  document.getElementById('gen-spinner').style.display = v ? 'inline-block' : 'none';
+  document.querySelector('#view-planner .btn-primary').disabled = v;
+}
+function setUrlLoading(v) {
+  document.getElementById('url-loading').style.display = v ? 'block' : 'none';
+  document.getElementById('url-btn-text').textContent = v ? 'Extracting...' : 'Extract recipe with AI';
+  document.getElementById('url-spinner').style.display = v ? 'inline-block' : 'none';
+  if (!v) document.getElementById('url-loading-text').textContent = 'Extracting recipe...';
+}
+function setPhotoLoading(v) {
+  document.getElementById('photo-loading').style.display = v ? 'block' : 'none';
+  document.getElementById('photo-spinner').style.display = v ? 'inline-block' : 'none';
+}
+function showUrlError(msg) { const el = document.getElementById('url-error'); el.textContent = msg; el.style.display = 'block'; }
+function showPlannerError(msg) { const el = document.getElementById('planner-error'); el.textContent = msg; el.style.display = 'block'; }
+function hidePlannerError() { document.getElementById('planner-error').style.display = 'none'; }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── New week ──
+function confirmNewWeek() { document.getElementById('new-week-modal').classList.add('open'); }
+async function doNewWeek() {
+  const clearFridge  = document.getElementById('nw-fridge').checked;
+  const clearPlan    = document.getElementById('nw-plan').checked;
+  const clearGrocery = document.getElementById('nw-grocery').checked;
+  const clearCycle   = document.getElementById('nw-cycle').checked;
+  if (clearFridge) { fridgeItems = []; await dbDeleteState('fridge'); renderFridgeChips(); }
+  if (clearPlan) {
+    if (currentPlan.filter(Boolean).length) { lastPlan = currentPlan.filter(Boolean).map(n => n.replace(/^\*/,'')); await dbSetState('last_plan', lastPlan); }
+    currentPlan = [];
+    await dbDeleteState('current_plan');
+    document.getElementById('suggestion-grid').innerHTML = ['Mon','Tue','Wed','Thu','Fri'].map(d =>
+      `<div class="suggestion-day"><div class="suggestion-day-label">${d}</div><div class="suggestion-recipe suggestion-empty">—</div></div>`
+    ).join('');
+    document.getElementById('build-list-btn').style.display = 'none';
+  }
+  if (clearGrocery) {
+    groceryList = null;
+    await dbDeleteState('grocery');
+    document.getElementById('grocery-content').innerHTML = `<div class="empty-state"><div class="empty-icon">🛒</div><div class="empty-title">No list yet</div><div class="empty-sub">Generate your weekly plan first, then build the grocery list from there.</div><button class="btn" onclick="navigate('planner')">Go to planner →</button></div>`;
+  }
+  if (clearCycle) {
+    currentPhase = null;
+    await dbDeleteState('cycle_phase');
+    document.querySelectorAll('.cycle-phase').forEach(el => el.className = 'cycle-phase');
+    document.getElementById('cycle-food-guide').style.display = 'none';
+  }
+  document.getElementById('new-week-modal').classList.remove('open');
+  refreshPlannerSummary();
+  showToast('Ready for a new week ✓');
+}
+
+// ── Loading screen ──
+function showAppLoading() {
+  document.getElementById('app-loading').style.display = 'flex';
+  document.querySelector('.app-shell').style.display = 'none';
+}
+function hideAppLoading() {
+  document.getElementById('app-loading').style.display = 'none';
+  document.querySelector('.app-shell').style.display = 'grid';
+}
+
+// ── Init (async — loads all data from Supabase first) ──
+async function init() {
+  showAppLoading();
+  try {
+    const [
+      dbRecipes, dbFridge, dbPlan, dbLastPlan, dbGrocery, dbPhase
+    ] = await Promise.all([
+      dbGetRecipes(),
+      dbGetState('fridge'),
+      dbGetState('current_plan'),
+      dbGetState('last_plan'),
+      dbGetState('grocery'),
+      dbGetState('cycle_phase')
+    ]);
+    recipes     = dbRecipes || [];
+    fridgeItems = dbFridge  || [];
+    currentPlan = dbPlan    || [];
+    lastPlan    = dbLastPlan|| [];
+    groceryList = dbGrocery || null;
+    currentPhase= dbPhase   || null;
+  } catch(e) {
+    console.error('Failed to load from Supabase:', e);
+  }
+  hideAppLoading();
+  initFridge();
+  initCycle();
+  renderRecipes();
+  updateRecipeBadge();
+  if (currentPlan.filter(Boolean).length) {
+    renderPlan();
+    document.getElementById('build-list-btn').style.display = 'flex';
+  }
+  if (groceryList) renderGroceryList();
+  refreshPlannerSummary();
+}
+
+init();
+</script>
+
+const PHASE_FOODS = {
+  menstrual: 'Focus on iron-rich foods (red meat, lentils, leafy greens), magnesium (dark chocolate, nuts, seeds), and warming foods like soups and stews. Avoid excess caffeine and processed sugar.',
+  follicular: 'Light, fresh foods work well: salads, grains, fermented foods (kimchi, yoghurt), lean proteins, and cruciferous vegetables like broccoli and cauliflower. Great time for raw foods.',
+  ovulatory: 'Anti-inflammatory foods are key: raw veggies, fresh fruits, leafy greens, flaxseeds. Lean towards lighter meals — grilled fish, quinoa salads, smoothie bowls.',
+  luteal: 'Complex carbs help with mood and energy: sweet potato, brown rice, oats. Magnesium and calcium-rich foods reduce PMS — dark leafy greens, almonds, tahini, dark chocolate.'
+};
+
+// ── Navigation ──
+function navigate(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (view === 'planner') refreshPlannerSummary();
+}
+
+function refreshPlannerSummary() {
+  const fridgeEl = document.getElementById('planner-fridge-summary');
+  const cycleEl = document.getElementById('planner-cycle-summary');
+  fridgeEl.textContent = fridgeItems.length > 0
+    ? fridgeItems.slice(0, 6).join(', ') + (fridgeItems.length > 6 ? ` +${fridgeItems.length - 6} more` : '')
+    : 'Nothing added yet — go to "What\'s in my fridge"';
+  fridgeEl.style.fontStyle = fridgeItems.length ? 'normal' : 'italic';
+  cycleEl.textContent = currentPhase
+    ? currentPhase.charAt(0).toUpperCase() + currentPhase.slice(1) + ' phase — ' + PHASE_FOODS[currentPhase].split('.')[0] + '.'
+    : 'Not set — go to "Cycle tracker"';
+  cycleEl.style.fontStyle = currentPhase ? 'normal' : 'italic';
+}
+
+// ── Recipe count badge ──
+function updateRecipeBadge() {
+  document.getElementById('recipe-count-badge').textContent = recipes.length;
+}
+
+// ── Fridge ──
+const QUICK_ADDS = ['Chicken','Eggs','Onions','Garlic','Tomatoes','Pasta','Rice','Courgette','Spinach','Feta'];
+function initFridge() {
+  const qc = document.getElementById('fridge-quick');
+  QUICK_ADDS.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-sm';
+    btn.textContent = item;
+    btn.onclick = () => { fridgeItems.push(item); saveFridge(); renderFridgeChips(); };
+    qc.appendChild(btn);
+  });
+}
+function addFridgeItem() {
+  const inp = document.getElementById('fridge-input');
+  const val = inp.value.trim();
+  if (!val) return;
+  val.split(',').map(s => s.trim()).filter(Boolean).forEach(s => fridgeItems.push(s));
+  inp.value = '';
+  saveFridge();
+  renderFridgeChips();
+}
+function renderFridgeChips() {
+  const el = document.getElementById('fridge-chips');
+  if (!fridgeItems.length) { el.innerHTML = '<span style="color:var(--ink-muted);font-size:12px;font-style:italic;">Nothing added yet</span>'; return; }
+  el.innerHTML = fridgeItems.map((item, i) =>
+    `<span class="fridge-chip">${item}<button class="chip-del" onclick="removeFridgeItem(${i})"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></span>`
+  ).join('');
+}
+function removeFridgeItem(i) { fridgeItems.splice(i, 1); saveFridge(); renderFridgeChips(); }
+function saveFridge() { localStorage.setItem('mise_fridge', JSON.stringify(fridgeItems)); }
+
+// ── Cycle ──
+function selectPhase(phase) {
+  currentPhase = phase;
+  localStorage.setItem('mise_cycle_phase', phase);
+  document.querySelectorAll('.cycle-phase').forEach(el => {
+    el.className = 'cycle-phase';
+    if (el.dataset.phase === phase) el.classList.add('selected-' + phase);
+  });
+  document.getElementById('cycle-food-guide').style.display = 'block';
+  document.getElementById('cycle-food-text').textContent = PHASE_FOODS[phase];
+}
+function initCycle() {
+  if (currentPhase) selectPhase(currentPhase);
+}
+
+// ── Recipes ──
+function renderRecipes() {
+  const el = document.getElementById('recipe-bank-content');
+  if (!recipes.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📖</div><div class="empty-title">Your recipe bank is empty</div><div class="empty-sub">Add recipes by pasting a URL from any cooking website, or uploading an Instagram screenshot.</div><button class="btn btn-primary" onclick="openAddRecipe()">+ Add your first recipe</button></div>`;
+    return;
+  }
+  const grid = document.createElement('div');
+  grid.className = 'recipe-grid fade-in';
+  recipes.forEach((r, i) => {
+    const card = document.createElement('div');
+    card.className = 'recipe-card';
+    card.innerHTML = `
+      <div class="recipe-thumb">${r.thumb ? `<img src="${r.thumb}" alt="${r.name}">` : '🍽️'}</div>
+      <div class="recipe-info">
+        <div class="recipe-name">${r.name}</div>
+        <div class="recipe-meta">${r.cuisine || ''}</div>
+      </div>
+      <div class="recipe-select-badge"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <button class="recipe-del" onclick="deleteRecipe(event,${i})" title="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    `;
+    grid.appendChild(card);
+  });
+  el.innerHTML = '';
+  el.appendChild(grid);
+  updateRecipeBadge();
+}
+function deleteRecipe(e, i) {
+  e.stopPropagation();
+  recipes.splice(i, 1);
+  localStorage.setItem('mise_recipes', JSON.stringify(recipes));
+  renderRecipes();
+  showToast('Recipe removed');
+}
+function saveRecipes() { localStorage.setItem('mise_recipes', JSON.stringify(recipes)); }
+
+// ── Add Recipe Modal ──
+function openAddRecipe() { document.getElementById('add-recipe-modal').classList.add('open'); }
+function closeAddRecipe() { document.getElementById('add-recipe-modal').classList.remove('open'); resetModal(); }
+function resetModal() {
+  document.getElementById('recipe-url').value = '';
+  document.getElementById('url-error').style.display = 'none';
+  document.getElementById('manual-name').value = '';
+  document.getElementById('manual-cuisine').value = '';
+  document.getElementById('manual-ingredients').value = '';
+  document.getElementById('photo-preview').style.display = 'none';
+  document.getElementById('photo-btn').style.display = 'none';
+  document.getElementById('photo-error').style.display = 'none';
+  currentPhotoBase64 = null;
+  switchTab('url');
+}
+function switchTab(tab) {
+  ['url','photo','manual'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+    document.querySelectorAll('.modal-tab')[['url','photo','manual'].indexOf(t)].classList.toggle('active', t === tab);
+  });
+}
+function handlePhotoSelect(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dataUrl = e.target.result;
+    currentPhotoBase64 = dataUrl.split(',')[1];
+    currentPhotoType = file.type;
+    document.getElementById('photo-img').src = dataUrl;
+    document.getElementById('photo-preview').style.display = 'block';
+    document.getElementById('photo-btn').style.display = 'flex';
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleUrlInput(val) {
+  const hint = document.getElementById('insta-hint');
+  hint.style.display = val.includes('instagram.com') ? 'block' : 'none';
+}
+
+async function pasteFromClipboard() {
+  try {
+    const items = await navigator.clipboard.read();
+    for (const item of items) {
+      const imageType = item.types.find(t => t.startsWith('image/'));
+      if (imageType) {
+        const blob = await item.getType(imageType);
+        const reader = new FileReader();
+        reader.onload = e => {
+          currentPhotoBase64 = e.target.result.split(',')[1];
+          currentPhotoType = imageType;
+          document.getElementById('photo-img').src = e.target.result;
+          document.getElementById('photo-preview').style.display = 'block';
+          document.getElementById('photo-btn').style.display = 'flex';
+          document.getElementById('photo-error').style.display = 'none';
+        };
+        reader.readAsDataURL(blob);
+        return;
+      }
+    }
+    showToast('No image found in clipboard — try taking a screenshot first.');
+  } catch(e) {
+    // Fallback: clipboard API may not be available, prompt file picker
+    showToast('Clipboard access denied — use the Upload file button instead.');
+  }
+}
+
+async function importFromUrl() {
+  const url = document.getElementById('recipe-url').value.trim();
+  if (!url) { showUrlError('Please enter a URL.'); return; }
+  document.getElementById('url-error').style.display = 'none';
+  setUrlLoading(true);
+
+  const isInstagram = url.includes('instagram.com');
+
+  if (isInstagram) {
+    document.getElementById('url-loading-text').textContent = 'Searching for Instagram post content...';
+  }
+
+  const prompt = isInstagram
+    ? `I have an Instagram post URL: ${url}
+
+This is likely a food/recipe post. Please:
+1. Search the web for this Instagram post or any cached/referenced version of it
+2. Look for the recipe in the post caption, comments, or any linked content
+3. If you cannot access the post directly, search for the username and post content to find the recipe
+
+Extract the recipe and respond ONLY with a JSON object (no markdown, no backticks):
+{"name":"dish name","cuisine":"cuisine or type","ingredients":["qty ingredient","..."],"servings":"serves X","time":"cook time","source_note":"brief note about where you found this e.g. from @username caption"}`
+    : `Please visit this URL and extract the recipe: ${url}
+
+Respond ONLY with a JSON object (no markdown, no backticks):
+{"name":"recipe name","cuisine":"cuisine or dish type","ingredients":["qty ingredient","..."],"servings":"X","time":"cook time"}
+
+Include ALL ingredients with quantities.`;
+
+  try {
+    const resp = await callClaudeWithWebSearch(prompt);
+    const recipe = parseJSON(resp);
+    if (!recipe || !recipe.name) throw new Error('parse failed');
+    recipe.source = url;
+    recipe.addedAt = Date.now();
+    recipes.push(recipe);
+    saveRecipes();
+    renderRecipes();
+    closeAddRecipe();
+    const note = recipe.source_note ? ` (${recipe.source_note})` : '';
+    showToast(`"${recipe.name}" added${note} ✓`);
+  } catch(e) {
+    showUrlError(isInstagram
+      ? 'Could not extract recipe from this Instagram post. The post may be private or the recipe may only be in the image — try the Photo tab instead.'
+      : 'Could not extract recipe. Check the URL is correct, or use the Manual tab.');
+  }
+  setUrlLoading(false);
+}
+
+async function importFromPhoto() {
+  if (!currentPhotoBase64) return;
+  document.getElementById('photo-error').style.display = 'none';
+  setPhotoLoading(true);
+  try {
+    const prompt = `Look at this image carefully. It may be an Instagram post, screenshot, or photo of a recipe.
+
+Extract the recipe and respond ONLY with a JSON object (no markdown, no backticks, no explanation):
+{"name":"recipe name","cuisine":"cuisine or type e.g. Italian, vegetarian","ingredients":["ingredient with quantity","..."],"servings":"serves X","time":"cook time if visible"}
+
+If this is an Instagram post, look for recipe text in the caption or overlaid on the image.
+If you cannot see a clear recipe, make your best guess at the dish name from the image and list likely ingredients.`;
+    const resp = await callClaudeWithImage(prompt, currentPhotoBase64, currentPhotoType || 'image/jpeg');
+    const recipe = parseJSON(resp);
+    if (!recipe || !recipe.name) throw new Error('parse failed');
+    recipe.thumb = 'data:' + (currentPhotoType || 'image/jpeg') + ';base64,' + currentPhotoBase64;
+    recipe.addedAt = Date.now();
+    recipes.push(recipe);
+    saveRecipes();
+    renderRecipes();
+    closeAddRecipe();
+    showToast(`"${recipe.name}" added ✓`);
+  } catch(e) {
+    document.getElementById('photo-error').textContent = 'Could not read recipe from this image. Try a clearer screenshot, or add the recipe manually using the Manual tab.';
+    document.getElementById('photo-error').style.display = 'block';
+  }
+  setPhotoLoading(false);
+}
+
+function saveManualRecipe() {
+  const name = document.getElementById('manual-name').value.trim();
+  if (!name) { alert('Please enter a recipe name.'); return; }
+  const ingredients = document.getElementById('manual-ingredients').value
+    .split('\n').map(s => s.trim()).filter(Boolean);
+  const recipe = {
+    name,
+    cuisine: document.getElementById('manual-cuisine').value.trim(),
+    ingredients,
+    addedAt: Date.now()
+  };
+  recipes.push(recipe);
+  saveRecipes();
+  renderRecipes();
+  closeAddRecipe();
+  showToast(`"${recipe.name}" added ✓`);
+}
+
+// ── Plan generation ──
+async function generatePlan() {
+  hidePlannerError();
+  setGenLoading(true);
+
+  const lastPlanNames = lastPlan.length ? lastPlan.join(', ') : 'none';
+  const fridgeSummary = fridgeItems.length ? fridgeItems.join(', ') : 'not specified';
+  const cycleSummary = currentPhase ? `${currentPhase} phase. Recommended foods: ${PHASE_FOODS[currentPhase]}` : 'not specified';
+  const hasRecipes = recipes.length > 0;
+  const recipeList = hasRecipes
+    ? recipes.map((r, i) => `${i + 1}. ${r.name}${r.cuisine ? ' (' + r.cuisine + ')' : ''}${r.ingredients ? ' — ingredients: ' + r.ingredients.slice(0, 6).join(', ') : ''}`).join('\n')
+    : 'No saved recipes yet — suggest anything delicious';
+
+  const prompt = `You are a meal planner. Choose 5 dinners for the week.
+
+${hasRecipes ? 'RECIPE BANK (prefer recipes from this list):\n' + recipeList : 'No saved recipes — suggest 5 varied, popular dinner recipes.'}
+
+FRIDGE CONTENTS: ${fridgeSummary}
+CYCLE PHASE: ${cycleSummary}
+LAST WEEK'S PLAN (avoid repeating): ${lastPlanNames}
+
+Rules:
+- Prioritise recipes from the bank when available, supplement with suggestions if fewer than 5
+- Consider cycle phase nutritional guidance
+- Do not repeat last week's meals if possible
+- Spread variety (no same protein twice in a row)
+- For any suggested recipe NOT in the bank, mark it with a * prefix
+
+Respond ONLY with a JSON array of exactly 5 recipe name strings, e.g. ["Recipe A","*New Recipe B","Recipe C","*New Recipe D","Recipe E"]
+Use * prefix ONLY for recipes not in the bank.`;
+
+  try {
+    const resp = await callClaude(prompt);
+    const plan = parseJSON(resp);
+    if (!Array.isArray(plan) || plan.length < 1) throw new Error('Bad response: ' + resp.slice(0, 200));
+    currentPlan = plan.slice(0, 5);
+    // pad if needed
+    while (currentPlan.length < 5) currentPlan.push(null);
+    lastPlan = currentPlan.filter(Boolean).map(n => n.replace(/^\*/,''));
+    localStorage.setItem('mise_last_plan', JSON.stringify(lastPlan));
+    localStorage.setItem('mise_current_plan', JSON.stringify(currentPlan));
+    renderPlan();
+    document.getElementById('build-list-btn').style.display = 'flex';
+  } catch(e) {
+    console.error('generatePlan error:', e);
+    const msg = e.message || '';
+    if (msg.includes('401') || msg.includes('403')) {
+      showPlannerError('API authentication error — please reload the page and try again.');
+    } else if (msg.includes('429')) {
+      showPlannerError('Too many requests — please wait a moment and try again.');
+    } else if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
+      showPlannerError('Network error — check your connection and try again.');
+    } else {
+      showPlannerError('Could not generate plan. Open the browser console for details, or try again.');
+    }
+  }
+  setGenLoading(false);
+}
+
+function renderPlan() {
+  const days = ['Mon','Tue','Wed','Thu','Fri'];
+  const grid = document.getElementById('suggestion-grid');
+  grid.innerHTML = days.map((d, i) => {
+    const raw = currentPlan[i];
+    if (!raw) return `
+      <div class="suggestion-day">
+        <div class="suggestion-day-label">${d}</div>
+        <div class="suggestion-recipe suggestion-empty" style="flex:1;">—</div>
+        <button class="day-regen-btn" onclick="regenerateDay(${i})" title="Suggest a different meal">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>
+        </button>
+      </div>`;
+    const isNew = raw.startsWith('*');
+    const name = raw.replace(/^\*/, '');
+    return `
+      <div class="suggestion-day fade-in" style="animation-delay:${i * 60}ms" id="day-card-${i}">
+        <div class="suggestion-day-label">${d}</div>
+        <div class="suggestion-recipe" style="flex:1;">${name}</div>
+        ${isNew ? `<button class="btn btn-sm" style="margin-top:5px;font-size:10px;width:100%;padding:3px 6px;" onclick="addSuggestedToBank('${name.replace(/'/g,"\\'")}')">+ Save to bank</button>` : ''}
+        <button class="day-regen-btn" onclick="regenerateDay(${i})" title="Suggest a different meal" id="regen-btn-${i}">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>
+        </button>
+      </div>`;
+  }).join('');
+}
+
+async function regenerateDay(index) {
+  const btn = document.getElementById(`regen-btn-${index}`);
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner spinner-dark" style="width:10px;height:10px;border-width:1.5px;"></span>'; }
+
+  const days = ['Mon','Tue','Wed','Thu','Fri'];
+  const currentName = (currentPlan[index] || '').replace(/^\*/, '');
+  const otherPlanned = currentPlan.filter((_, j) => j !== index).map(n => n ? n.replace(/^\*/, '') : '').filter(Boolean);
+  const fridgeSummary = fridgeItems.length ? fridgeItems.join(', ') : 'not specified';
+  const cycleSummary = currentPhase ? `${currentPhase} phase. ${PHASE_FOODS[currentPhase]}` : 'not specified';
+  const recipeList = recipes.length
+    ? recipes.map(r => r.name).join(', ')
+    : 'no saved recipes — suggest anything';
+
+  const prompt = `I'm replanning ${days[index]}'s dinner. Suggest ONE different dinner.
+
+RECIPE BANK: ${recipeList}
+ALREADY PLANNED THIS WEEK (do not repeat): ${otherPlanned.join(', ')}
+CURRENTLY PLANNED FOR THIS DAY (replace this): ${currentName}
+FRIDGE: ${fridgeSummary}
+CYCLE PHASE: ${cycleSummary}
+LAST WEEK: ${lastPlan.join(', ')}
+
+Respond ONLY with a JSON object: {"name":"Recipe Name","isNew":true}
+Set isNew:false if the recipe is in the bank, true if it's a fresh suggestion.`;
+
+  try {
+    const resp = await callClaude(prompt);
+    const result = parseJSON(resp);
+    if (!result || !result.name) throw new Error();
+    currentPlan[index] = result.isNew ? '*' + result.name : result.name;
+    localStorage.setItem('mise_current_plan', JSON.stringify(currentPlan));
+    renderPlan();
+    document.getElementById('build-list-btn').style.display = 'flex';
+  } catch(e) {
+    showToast('Could not regenerate — please try again.');
+    renderPlan();
+  }
+}
+
+async function addSuggestedToBank(name) {
+  const prompt = `Give me a realistic ingredient list for "${name}". Respond ONLY with JSON (no backticks):\n{"name":"${name}","cuisine":"cuisine type","ingredients":["ingredient with qty","..."],"servings":"4","time":"approx time"}`;
+  try {
+    const resp = await callClaude(prompt);
+    const recipe = parseJSON(resp);
+    if (!recipe || !recipe.name) throw new Error();
+    recipe.addedAt = Date.now();
+    recipes.push(recipe);
+    saveRecipes();
+    renderRecipes();
+    // Update plan: mark as saved (remove *)
+    currentPlan = currentPlan.map(r => r === '*' + name ? name : r);
+    renderPlan();
+    showToast(`"${name}" saved to recipe bank ✓`);
+  } catch(e) {
+    showToast('Could not save recipe — try adding it manually.');
+  }
+}
+
+async function generateGroceryList() {
+  if (!currentPlan.length) return;
+
+  const btn = document.getElementById('build-list-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner spinner-dark"></span> Building list...';
+
+  // Resolve every meal — bank recipes get their saved ingredients,
+  // AI-suggested ones (marked *) get ingredients fetched from Claude now.
+  const resolvedRecipes = [];
+  for (const raw of currentPlan) {
+    if (!raw) continue;
+    const isNew = raw.startsWith('*');
+    const name = raw.replace(/^\*/, '');
+    const saved = recipes.find(r => r.name === name);
+    if (saved && saved.ingredients && saved.ingredients.length) {
+      resolvedRecipes.push(saved);
+    } else {
+      // Fetch ingredients for this AI-suggested (or bank recipe without ingredients)
+      try {
+        const p = `List realistic ingredients for the dish "${name}". Respond ONLY with JSON (no backticks, no markdown):\n{"name":"${name}","cuisine":"cuisine type","ingredients":["qty ingredient","..."]}`;
+        const resp = await callClaude(p);
+        const fetched = parseJSON(resp);
+        if (fetched && fetched.ingredients) {
+          resolvedRecipes.push({ name, ingredients: fetched.ingredients });
+        } else {
+          resolvedRecipes.push({ name, ingredients: [] });
+        }
+      } catch {
+        resolvedRecipes.push({ name, ingredients: [] });
+      }
+    }
+  }
+
+  const prompt = `You are a grocery list organiser. I need to buy ingredients for these dinners.
+
+RECIPES AND INGREDIENTS:
+${resolvedRecipes.map(r => `${r.name}:\n${(r.ingredients.length ? r.ingredients : ['ingredients not specified']).join(', ')}`).join('\n\n')}
+
+ALREADY HAVE IN FRIDGE: ${fridgeItems.length ? fridgeItems.join(', ') : 'nothing'}
+
+Organise ALL needed ingredients into supermarket aisles. Remove items already in the fridge. Combine duplicates (e.g. if two recipes need garlic, combine into one entry). For each item, list which recipe(s) it's for.
+
+Respond ONLY with JSON in this exact format, no backticks:
+{
+  "produce": [{"item":"spinach","qty":"2 bags","recipes":["Recipe A","Recipe B"]}, ...],
+  "meat_fish": [...],
+  "dairy_eggs": [...],
+  "dry_goods": [...],
+  "tinned_jarred": [...],
+  "frozen": [...],
+  "bakery": [...],
+  "condiments_sauces": [...]
+}
+Every item MUST have a "recipes" array with at least one recipe name. Only include sections that have items.`;
+
+  try {
+    const resp = await callClaude(prompt);
+    groceryList = parseJSON(resp);
+    if (!groceryList) throw new Error();
+    localStorage.setItem('mise_grocery', JSON.stringify(groceryList));
+    renderGroceryList();
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('view-grocery').classList.add('active');
+    document.querySelectorAll('.nav-item')[1].classList.add('active');
+  } catch(e) {
+    showPlannerError('Could not build grocery list. Please try again.');
+  }
+  btn.disabled = false;
+  btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg> Build grocery list`;
+}
+
+const AISLE_LABELS = {
+  produce: '🥦 Fruit & Veg',
+  meat_fish: '🥩 Meat & Fish',
+  dairy_eggs: '🥛 Dairy & Eggs',
+  dry_goods: '🌾 Dry Goods & Grains',
+  tinned_jarred: '🥫 Tinned & Jarred',
+  frozen: '🧊 Frozen',
+  bakery: '🍞 Bakery',
+  condiments_sauces: '🫙 Condiments & Sauces'
+};
+
+function renderGroceryList() {
+  const el = document.getElementById('grocery-content');
+  if (!groceryList) return;
+  const sections = Object.entries(groceryList).filter(([, items]) => items && items.length);
+  if (!sections.length) { el.innerHTML = '<p style="color:var(--ink-muted)">No items needed — you have everything already!</p>'; return; }
+
+  const cleanPlan = currentPlan.filter(Boolean).map(n => n.replace(/^\*/, ''));
+  el.innerHTML = `
+    <div style="margin-bottom:1.25rem;">
+      <div style="font-size:13px;color:var(--ink-muted);margin-bottom:8px;">For the week: <strong style="color:var(--ink);">${cleanPlan.join(' · ')}</strong></div>
+    </div>
+  ` + sections.map(([key, items]) => `
+    <div class="grocery-section">
+      <div class="grocery-section-title">${AISLE_LABELS[key] || key}</div>
+      ${items.map((item, i) => {
+        const recipeList = (item.recipes || []);
+        const recipeTags = recipeList.map(r =>
+          `<span class="grocery-recipe-tag">${r}</span>`
+        ).join('');
+        return `
+        <div class="grocery-item" id="gitem-${key}-${i}">
+          <input type="checkbox" onchange="toggleItem('${key}','${i}')">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+              <span class="grocery-item-name">${item.item}</span>
+              <span class="grocery-item-qty">${item.qty || ''}</span>
+            </div>
+            ${recipeTags ? `<div class="grocery-recipe-tags">${recipeTags}</div>` : ''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `).join('');
+}
+
+function toggleItem(key, i) {
+  const el = document.getElementById(`gitem-${key}-${i}`);
+  el.classList.toggle('checked');
+}
+
+function copyList() {
+  if (!groceryList) return;
+  let text = `Grocery list — ${new Date().toLocaleDateString()}\n`;
+  text += `Meals: ${currentPlan.join(', ')}\n\n`;
+  Object.entries(groceryList).filter(([, items]) => items && items.length).forEach(([key, items]) => {
+    text += `${AISLE_LABELS[key] || key}\n`;
+    items.forEach(item => { text += `  • ${item.item}${item.qty ? ' — ' + item.qty : ''}\n`; });
+    text += '\n';
+  });
+  navigator.clipboard.writeText(text).then(() => showToast('List copied to clipboard ✓'));
+}
+
+// ── API helpers ──
+const API_HEADERS = {
+  'Content-Type': 'application/json',
+  'anthropic-dangerous-direct-browser-access': 'true'
+};
+
+async function callClaude(prompt, system = '') {
+  const body = { model: CLAUDE_MODEL, max_tokens: 1000, messages: [{ role: 'user', content: prompt }] };
+  if (system) body.system = system;
+  let resp;
+  try {
+    resp = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: API_HEADERS, body: JSON.stringify(body) });
+  } catch(e) { throw new Error('Failed to fetch: ' + e.message); }
+  if (!resp.ok) { const t = await resp.text().catch(()=>''); throw new Error(`${resp.status}: ${t.slice(0,300)}`); }
+  const data = await resp.json();
+  if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+  return data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+}
+
+async function callClaudeWithWebSearch(prompt) {
+  const body = { model: CLAUDE_MODEL, max_tokens: 1500, tools: [{ type: 'web_search_20250305', name: 'web_search' }], messages: [{ role: 'user', content: prompt }] };
+  let resp;
+  try {
+    resp = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: API_HEADERS, body: JSON.stringify(body) });
+  } catch(e) { throw new Error('Failed to fetch: ' + e.message); }
+  if (!resp.ok) { const t = await resp.text().catch(()=>''); throw new Error(`${resp.status}: ${t.slice(0,300)}`); }
+  const data = await resp.json();
+  if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+  return data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+}
+
+async function callClaudeWithImage(prompt, base64, mediaType) {
+  const body = { model: CLAUDE_MODEL, max_tokens: 1000, messages: [{ role: 'user', content: [
+    { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
+    { type: 'text', text: prompt }
+  ]}]};
+  let resp;
+  try {
+    resp = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: API_HEADERS, body: JSON.stringify(body) });
+  } catch(e) { throw new Error('Failed to fetch: ' + e.message); }
+  if (!resp.ok) { const t = await resp.text().catch(()=>''); throw new Error(`${resp.status}: ${t.slice(0,300)}`); }
+  const data = await resp.json();
+  if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+  return data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+}
+
+function parseJSON(str) {
+  if (!str) return null;
+  // Strip markdown fences
+  let s = str.replace(/```json|```/g, '').trim();
+  // Try direct parse first
+  try { return JSON.parse(s); } catch {}
+  // Try to extract first JSON object or array
+  const objMatch = s.match(/(\{[\s\S]*\})/);
+  if (objMatch) { try { return JSON.parse(objMatch[1]); } catch {} }
+  const arrMatch = s.match(/(\[[\s\S]*\])/);
+  if (arrMatch) { try { return JSON.parse(arrMatch[1]); } catch {} }
+  return null;
+}
+
+// ── UI helpers ──
+function setGenLoading(v) {
+  document.getElementById('gen-btn-text').textContent = v ? 'Thinking...' : 'Suggest this week\'s dinners';
+  document.getElementById('gen-spinner').style.display = v ? 'inline-block' : 'none';
+  document.querySelector('#view-planner .btn-primary').disabled = v;
+}
+function setUrlLoading(v) {
+  document.getElementById('url-loading').style.display = v ? 'block' : 'none';
+  document.getElementById('url-btn-text').textContent = v ? 'Extracting...' : 'Extract recipe with AI';
+  document.getElementById('url-spinner').style.display = v ? 'inline-block' : 'none';
+  if (!v) document.getElementById('url-loading-text').textContent = 'Extracting recipe...';
+}
+function setPhotoLoading(v) {
+  document.getElementById('photo-loading').style.display = v ? 'block' : 'none';
+  document.getElementById('photo-spinner').style.display = v ? 'inline-block' : 'none';
+}
+function showUrlError(msg) {
+  const el = document.getElementById('url-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function showPlannerError(msg) {
+  const el = document.getElementById('planner-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function hidePlannerError() { document.getElementById('planner-error').style.display = 'none'; }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── New week ──
+function confirmNewWeek() {
+  document.getElementById('new-week-modal').classList.add('open');
+}
+function doNewWeek() {
+  const clearFridge   = document.getElementById('nw-fridge').checked;
+  const clearPlan     = document.getElementById('nw-plan').checked;
+  const clearGrocery  = document.getElementById('nw-grocery').checked;
+  const clearCycle    = document.getElementById('nw-cycle').checked;
+
+  if (clearFridge) {
+    fridgeItems = [];
+    localStorage.removeItem('mise_fridge');
+    renderFridgeChips();
+  }
+  if (clearPlan) {
+    // Current plan becomes last plan before wiping
+    if (currentPlan.filter(Boolean).length) {
+      lastPlan = currentPlan.filter(Boolean).map(n => n.replace(/^\*/,''));
+      localStorage.setItem('mise_last_plan', JSON.stringify(lastPlan));
+    }
+    currentPlan = [];
+    localStorage.removeItem('mise_current_plan');
+    document.getElementById('suggestion-grid').innerHTML = ['Mon','Tue','Wed','Thu','Fri'].map(d =>
+      `<div class="suggestion-day"><div class="suggestion-day-label">${d}</div><div class="suggestion-recipe suggestion-empty">—</div></div>`
+    ).join('');
+    document.getElementById('build-list-btn').style.display = 'none';
+  }
+  if (clearGrocery) {
+    groceryList = null;
+    localStorage.removeItem('mise_grocery');
+    document.getElementById('grocery-content').innerHTML = `<div class="empty-state"><div class="empty-icon">🛒</div><div class="empty-title">No list yet</div><div class="empty-sub">Generate your weekly plan first, then build the grocery list from there.</div><button class="btn" onclick="navigate('planner')">Go to planner →</button></div>`;
+  }
+  if (clearCycle) {
+    currentPhase = null;
+    localStorage.removeItem('mise_cycle_phase');
+    document.querySelectorAll('.cycle-phase').forEach(el => el.className = 'cycle-phase');
+    document.getElementById('cycle-food-guide').style.display = 'none';
+  }
+
+  document.getElementById('new-week-modal').classList.remove('open');
+  refreshPlannerSummary();
+  showToast('Ready for a new week ✓');
+}
+
+// ── Init ──
+initFridge();
+initCycle();
+renderRecipes();
+updateRecipeBadge();
+// Restore plan if saved
+if (currentPlan.filter(Boolean).length) {
+  renderPlan();
+  document.getElementById('build-list-btn').style.display = 'flex';
+}
+// Restore grocery list if saved
+if (groceryList) renderGroceryList();
+</script>
+</body>
+</html>
